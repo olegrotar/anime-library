@@ -169,6 +169,7 @@ export function restoreCopy(lib, copy, now = Date.now()) {
   for (const x of items) delete deleted[x.id];
   for (const x of left) delete deleted[leftMark(x)];
   const undone = Object.fromEntries(Object.entries(lib.undone ?? {}).filter(([id, t]) => deleted[id] === t));
+  for (const x of lib.left) if (deleted[leftMark(x)] === at) undone[leftMark(x)] = at; // Убрала копия, а не пользователь.
   return { version: 1, items, deleted, undone, left, lastImport: null };
 }
 

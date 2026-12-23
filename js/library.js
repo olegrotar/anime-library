@@ -151,6 +151,35 @@ export function removeItem(lib, id, now = Date.now()) {
   return { ...lib, items: lib.items.filter((x) => x.id !== id), deleted: { ...lib.deleted, [id]: Math.max(now, old ? aliveAt(old) : 0) } };
 }
 
+// Пользователь убрал запись из отдельного списка. Отметка от отмены импорта или загрузки копии этого не значит.
+export const isDismissed = (lib, x) => Boolean(lib.deleted[leftMark(x)]) && lib.undone?.[leftMark(x)] !== lib.deleted[leftMark(x)];
+
+// ids: какие записи Shikimori убрать из отдельного списка. Отметка не даёт им вернуться с другого устройства и при новом импорте.
+export function removeLeft(lib, ids, now = Date.now()) {
+  const gone = new Set(ids);
+  const deleted = { ...lib.deleted };
+  const undone = { ...lib.undone };
+  for (const x of lib.left.filter((o) => gone.has(o.shikimoriId))) {
+    deleted[leftMark(x)] = Math.max(now, x.addedAt ?? 0);
+    delete undone[leftMark(x)];
+  }
+  return { ...lib, deleted, undone, left: lib.left.filter((x) => !gone.has(x.shikimoriId)) };
+}
+
+// Возвращает убранное на прежние места. before: отдельный список до удаления.
+export function restoreLeft(lib, before, ids, now = Date.now()) {
+  const here = new Set(lib.left.map((x) => x.shikimoriId));
+  const added = new Set(lib.items.map((x) => x.shikimoriId));
+  const back = new Map(before.filter((x) => ids.includes(x.shikimoriId) && !here.has(x.shikimoriId) && !added.has(x.shikimoriId))
+    .map((x) => [x.shikimoriId, { ...x, addedAt: Math.max(now, (lib.deleted[leftMark(x)] ?? 0) + 1) }]));
+  const deleted = { ...lib.deleted };
+  const undone = { ...lib.undone };
+  for (const x of back.values()) { delete deleted[leftMark(x)]; delete undone[leftMark(x)]; }
+  const place = new Map(before.map((x, i) => [x.shikimoriId, i]));
+  const left = [...lib.left, ...back.values()].sort((a, b) => (place.get(a.shikimoriId) ?? Infinity) - (place.get(b.shikimoriId) ?? Infinity) || 0);
+  return { ...lib, deleted, undone, left };
+}
+
 export function changeStatus(item, status, now = new Date()) {
   if (status === item.status) return item;
   const next = { ...item, status, updatedAt: now.getTime() };

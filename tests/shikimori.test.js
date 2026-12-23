@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../js/shikimori.js';
-import { emptyLibrary, normalizeItem, normalizeLibrary } from '../js/library.js';
-import { mergeLibraries } from '../js/merge.js';
+import { emptyLibrary, normalizeItem, normalizeLibrary, removeLeft, restoreLeft } from '../js/library.js';
+import { mergeLibraries, restoreCopy } from '../js/merge.js';
 import { TmdbError, readShow } from '../js/tmdb.js';
 
 // Все названия и ответы придуманы.
@@ -158,6 +158,38 @@ test('копия хранит отдельный список, слияние н
   const old = normalizeLibrary({ version: 1, items: [] });
   assert.deepEqual(old, emptyLibrary());
   assert.equal(mergeLibraries(lib, old).left.length, 1);
+});
+
+test('убранное из отдельного списка не возвращается само', () => {
+  const lib = imported();
+  const gone = removeLeft(lib, [3], NOW + 5);
+  assert.deepEqual([gone.left, gone.items], [[], lib.items]);
+  // Ни с устройства со старым списком, ни при повторном импорте.
+  for (const both of [mergeLibraries(gone, lib), mergeLibraries(lib, gone)]) assert.deepEqual(both.left, []);
+  assert.deepEqual(S.toMatch(gone, list), []);
+  const plan = S.planImport(gone, list, new Map(), NOW + 9);
+  assert.deepEqual([plan.left.length, plan.leftBefore.length, plan.dismissed.length], [0, 0, 1]);
+  assert.deepEqual(S.applyImport(gone, plan, new Set(), NOW + 9).left, []);
+  // Отмена импорта решение пользователя не стирает.
+  assert.equal(S.planImport(S.undoImport(gone), list, results, NOW + 20).dismissed.length, 1);
+});
+
+test('отмена удаления возвращает запись на место и на других устройствах', () => {
+  const [x] = imported().left;
+  const lib = { ...imported(), left: [x, { ...x, shikimoriId: 4 }, { ...x, shikimoriId: 5 }] };
+  const gone = removeLeft(lib, [4], NOW + 5);
+  const back = restoreLeft(gone, lib.left, [4], NOW + 6);
+  assert.deepEqual(back.left.map((o) => o.shikimoriId), [3, 4, 5]);
+  assert.deepEqual(back.deleted, {});
+  assert.equal(mergeLibraries(gone, back).left.length, 3);
+  assert.equal(restoreLeft(back, lib.left, [4]).left.length, 3); // Второй раз не дублирует.
+  assert.equal(removeLeft(lib, [3, 4, 5], NOW + 5).left.length, 0);
+});
+
+test('загрузка старой копии не считается удалением из отдельного списка', () => {
+  const lib = restoreCopy(imported(), emptyLibrary(), NOW + 5);
+  assert.equal(lib.left.length, 0);
+  assert.equal(S.planImport(lib, list, results, NOW + 9).left.length, 1);
 });
 
 test('чтение списка: порции по 50, ошибки', async () => {

@@ -1,5 +1,5 @@
 // Экраны импорта из Shikimori. Сверка и план лежат в shikimori.js.
-import { STATUSES, TYPES, formatDate, today } from './library.js';
+import { STATUSES, TYPES, formatDate, removeLeft, restoreLeft, today } from './library.js';
 import {
   applyImport, createMatcher, differs, loadList, loadTable, matchAll, planImport, toMatch, undoImport, undoPlan,
 } from './shikimori.js';
@@ -38,8 +38,11 @@ const lineOf = (name, title, hint, count, action) => {
 const progressOf = (x) => `${labelOf(STATUSES, x.status)}${x.watched ? ` · ${x.watched} из ${x.total || '?'}` : ''}`;
 const cardOf = (x, rest) => `<li class="lf"><span class="title">${esc(x.title)}</span>${rest}</li>`;
 const metaOf = (s) => `<span class="meta">${esc(s)}</span>`;
-const leftList = (list) => `<ul class="lfs">${list.map((x) => cardOf(x, metaOf([labelOf(TYPES, x.type), x.year, x.total && episodes(x.total)].filter(Boolean).join(' · '))
-  + metaOf(progressOf(x)) + `<p>${REASONS[x.reason](x)}</p>`)).join('')}</ul>`;
+const leftFacts = (x) => metaOf([labelOf(TYPES, x.type), x.year, x.total && episodes(x.total)].filter(Boolean).join(' · '))
+  + metaOf(progressOf(x)) + `<p>${REASONS[x.reason](x)}</p>`;
+const leftList = (list) => `<ul class="lfs">${list.map((x) => cardOf(x, leftFacts(x))).join('')}</ul>`;
+const removableList = (list) => `<ul class="lfs">${list.map((x) => `<li class="lf rm"><div><span class="title">${esc(x.title)}</span>${leftFacts(x)}</div>
+  <button class="icon-btn st" type="button" data-remove="${x.shikimoriId}" aria-label="Убрать: ${esc(x.title)}">${icon('del')}</button></li>`).join('')}</ul>`;
 const dateOf = (at) => formatDate(today(new Date(at)));
 
 // getLibrary: текущий список; commit: сохранить; backup: копия в файл; connectKey(next): экран ключа TMDB.
@@ -223,7 +226,7 @@ export function createImporter({ getLibrary, commit, say, backup, connectKey }) 
       return;
     }
     const apart = new Set(next.left.map((x) => x.shikimoriId));
-    const skipped = new Set(plan.deleted.filter((x) => !restore.has(x.id)).map((x) => x.shikimoriId));
+    const skipped = new Set([...plan.deleted.filter((x) => !restore.has(x.id)), ...plan.dismissed].map((x) => x.shikimoriId));
     summary = {
       saved, skipped: skipped.size, added: next.lastImport.ids.length,
       rows: STATUSES.map((s) => {
@@ -250,8 +253,39 @@ export function createImporter({ getLibrary, commit, say, backup, connectKey }) 
       ${footOf(buttonOf('text danger', 'undo', 'Отменить импорт'), buttonOf('filled', 'close', 'Готово'))}`, true);
   }
 
-  const showLeft = (back = '') => open(`${topOf('Не импортировано', back)}<div class="ed-body">
-    <p class="text">У этих аниме нет точного совпадения в TMDB. Здесь сохранены ваши данные с Shikimori.</p>${leftList(getLibrary().left)}</div>`, true);
+  // ---------- Отдельный список ----------
+
+  let leftBack = '';
+  function showLeft(back = leftBack) {
+    leftBack = back;
+    const { left } = getLibrary();
+    open(left.length ? `${topOf('Не импортировано', back)}<div class="ed-body" id="im-left">
+      <p class="text">У этих аниме нет точного совпадения в TMDB. Уберите те, с которыми уже разобрались: на основной список это не повлияет.</p>${removableList(left)}</div>
+      ${footOf(buttonOf('text danger', 'removeAll', 'Убрать все'), buttonOf('filled', 'close', 'Готово'))}`
+      : `${topOf('Не импортировано', back)}<div class="ed-body" id="im-left">${messageOf('completed', 'Всё разобрано', 'Этот пункт исчезнет из меню «Ещё».', buttonOf('tonal', 'close', 'Готово'))}</div>`, true);
+  }
+
+  // Перерисовывает список, не сдвигая прокрутку. Фокус остаётся рядом с нажатой кнопкой.
+  function redrawLeft(index = -1) {
+    if (!dialog.open || !$('im-left')) return;
+    const at = $('im-left').scrollTop;
+    showLeft();
+    $('im-left').scrollTop = at;
+    const buttons = dialog.querySelectorAll('[data-remove]');
+    if (index >= 0) buttons[Math.min(index, buttons.length - 1)]?.focus({ preventScroll: true });
+  }
+
+  function removeFromLeft(ids) {
+    const library = getLibrary();
+    const gone = library.left.filter((x) => ids.includes(x.shikimoriId));
+    const index = library.left.indexOf(gone[0]);
+    if (gone.length && !commit(removeLeft(library, ids))) return;
+    redrawLeft(index);
+    if (!gone.length) return; // Уже убрали на другом устройстве.
+    say(gone.length > 1 ? `Список очищен, убрано аниме: ${gone.length}` : `Убрано: «${gone[0].title}»`, () => {
+      if (commit(restoreLeft(getLibrary(), library.left, ids))) redrawLeft(index);
+    });
+  }
 
   // ---------- Отмена ----------
 
@@ -278,10 +312,12 @@ export function createImporter({ getLibrary, commit, say, backup, connectKey }) 
     start: () => showStart(),
     key() { dialog.close(); connectKey(() => (entries.length ? compare() : showStart())); },
     compare, ready: showReady, have: showHave, notAdded: showNotAdded, add, done: showDone, left: () => showLeft('done'), askUndo, undo,
+    removeAll: () => removeFromLeft(getLibrary().left.map((x) => x.shikimoriId)),
   };
   dialog.addEventListener('click', (e) => {
-    const action = e.target.closest('button')?.dataset.do;
-    if (action) actions[action]();
+    const { do: action, remove } = e.target.closest('button')?.dataset ?? {};
+    if (remove) removeFromLeft([Number(remove)]);
+    else if (action) actions[action]();
   });
   dialog.addEventListener('change', (e) => {
     if (e.target.type !== 'checkbox') return;
@@ -304,6 +340,6 @@ export function createImporter({ getLibrary, commit, say, backup, connectKey }) 
       nick ||= loadPref(NICK, '');
       showStart();
     },
-    left: () => showLeft(),
+    left: () => showLeft(''),
   };
 }

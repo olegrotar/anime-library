@@ -1,5 +1,5 @@
 // Импорт из Shikimori: чтение списка, сверка с TMDB, план изменений. Без DOM и хранилища.
-import { aliveAt, leftMark, normalizeItem } from './library.js';
+import { aliveAt, isDismissed, leftMark, normalizeItem } from './library.js';
 import { findAdded, loadMovie, loadShow, movieChoice, searchTitles } from './tmdb.js';
 
 const API = 'https://shikimori.io/api';
@@ -189,10 +189,10 @@ export async function matchAll(entries, match, results, onStep, signal) {
 
 export const idOf = (entry) => `shikimori-${entry.shikimoriId}`; // Постоянный ID: повторный импорт узнаёт и удалённые записи.
 
-// Уже известные записи сверять с TMDB незачем.
+// Уже известные и убранные пользователем записи сверять с TMDB незачем.
 export function toMatch(lib, entries) {
   const known = new Set([...lib.items, ...lib.left].map((x) => x.shikimoriId));
-  return entries.filter((x) => !known.has(x.shikimoriId));
+  return entries.filter((x) => !known.has(x.shikimoriId) && !isDismissed(lib, x));
 }
 
 const itemOf = (entry, choice, now) => normalizeItem({
@@ -203,7 +203,7 @@ const itemOf = (entry, choice, now) => normalizeItem({
 
 // Что сделает импорт. Библиотеку не меняет.
 export function planImport(lib, entries, results, now = Date.now()) {
-  const plan = { added: [], deleted: [], have: [], left: [], leftBefore: [] };
+  const plan = { added: [], deleted: [], have: [], left: [], leftBefore: [], dismissed: [] };
   const byId = new Map(lib.items.filter((x) => x.shikimoriId).map((x) => [x.shikimoriId, x]));
   const leftIds = new Set(lib.left.map((x) => x.shikimoriId));
   const taken = [];
@@ -212,6 +212,7 @@ export function planImport(lib, entries, results, now = Date.now()) {
     const own = byId.get(entry.shikimoriId);
     if (own) { plan.have.push({ entry, item: own }); continue; }
     if (leftIds.has(entry.shikimoriId)) { plan.leftBefore.push(entry); continue; }
+    if (isDismissed(lib, entry)) { plan.dismissed.push(entry); continue; }
     const { choice, reason, found } = results.get(entry.shikimoriId) ?? { reason: 'missing' };
     if (!choice) { leave(reason, found); continue; }
     const same = findAdded(lib.items, choice.tmdb);
@@ -270,6 +271,9 @@ export function undoImport(lib) {
     deleted[id] = at;
     if (!(id in restored)) undone[id] = at;
   }
-  for (const id of left) deleted[leftMark({ shikimoriId: id })] = at;
+  for (const id of left) {
+    const x = { shikimoriId: id };
+    if (!isDismissed(lib, x)) deleted[leftMark(x)] = undone[leftMark(x)] = at;
+  }
   return { ...lib, deleted, undone, items: lib.items.filter((x) => !gone.has(x.id)), left: lib.left.filter((x) => !left.includes(x.shikimoriId)), lastImport: null };
 }

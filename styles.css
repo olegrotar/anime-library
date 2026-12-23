@@ -382,6 +382,8 @@ div:has(>.key){position:relative}
 .lf .title{font-size:16px;line-height:22px;-webkit-line-clamp:3}
 .lf .meta{display:block;font-size:14px;line-height:20px}
 .lf p{font-size:14px;line-height:20px;margin-top:6px}
+.lf.rm{display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-right:4px}
+.lf.rm .icon-btn{margin-top:-6px}
 .lf dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:4px 0 0;font-size:14px;line-height:20px}
 .lf dt{color:var(--on-surface-variant)}.lf dd{margin:0}
 .tb{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
