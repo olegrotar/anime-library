@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аниметека</title>
+<meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b5db2'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css?v=7760e1a6a6">
+<script type="importmap">
+{
+ "imports": {
+  "./js/add.js": "./js/add.js?v=39e92d9741",
+  "./js/app.js": "./js/app.js?v=64dbd88433",
+  "./js/cloud.js": "./js/cloud.js?v=1b2255f3b7",
+  "./js/config.js": "./js/config.js?v=0d7f88e461",
+  "./js/drive.js": "./js/drive.js?v=4f1f2b6c03",
+  "./js/google.js": "./js/google.js?v=b90db4b6b3",
+  "./js/import.js": "./js/import.js?v=26c86bb0cf",
+  "./js/library.js": "./js/library.js?v=53fcdaf950",
+  "./js/merge.js": "./js/merge.js?v=2a03adb865",
+  "./js/shikimori.js": "./js/shikimori.js?v=cf3992f56e",
+  "./js/storage.js": "./js/storage.js?v=7e58f2c36a",
+  "./js/sync.js": "./js/sync.js?v=cf2fa1b1ec",
+  "./js/tmdb.js": "./js/tmdb.js?v=0e6f1ffc6a",
+  "./js/ui.js": "./js/ui.js?v=e214b6d7cd"
+ }
+}
+</script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-watching" viewBox="0 0 24 24"><path d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-planned" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></symbol>
+  <symbol id="i-rewatching" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></symbol>
+  <symbol id="i-completed" viewBox="0 0 24 24"><path d="M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-on_hold" viewBox="0 0 24 24"><path d="M9 16h2V8H9v8zm3-14C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-4h2V8h-2v8z"/></symbol>
+  <symbol id="i-dropped" viewBox="0 0 24 24"><path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></symbol>
+  <symbol id="i-imp" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM11 11V5h2v6h1.17L12 13.17 9.83 11H11zM5 18h14v2H5v-2z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3zm-9-3.82-2.09-2.09L6.5 13.5 10 17l6.01-6.01-1.41-1.41z"/></symbol>
+  <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46A5.5 5.5 0 0 1 17.5 11v1H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45A4.98 4.98 0 0 0 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol>
+</svg>
+
+<div class="shell">
+  <nav class="rail" aria-label="Статусы">
+    <div class="brand">Аниметека</div>
+    <button class="fab st" type="button" data-action="add" aria-label="Добавить аниме"><svg aria-hidden="true"><use href="#i-add"/></svg><b>Добавить</b></button>
+    <div id="statuses"></div>
+  </nav>
+  <main>
+    <div class="topbar">
+      <button id="status-btn" class="status-btn st" type="button" data-action="status" aria-haspopup="menu"></button>
+      <div class="search" role="search">
+        <button class="icon-btn back st" type="button" data-action="endSearch" aria-label="Закрыть поиск"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="lead"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+        <input id="q" type="search" placeholder="Найти в моём списке" aria-label="Найти в моём списке" autocomplete="off">
+        <button id="clear" class="icon-btn st" type="button" data-action="clear" aria-label="Очистить" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="grow"></div>
+      <button id="open-search" class="icon-btn open-search st" type="button" data-action="search" aria-label="Поиск"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="icon-btn more st" type="button" data-action="more" aria-label="Ещё" aria-haspopup="menu"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+    </div>
+    <div id="note" role="status"></div>
+    <div class="tools">
+      <h1 id="heading" aria-live="polite"></h1>
+      <div class="grow g1"></div>
+      <button id="sort-btn" class="btn text sort-btn st" type="button" data-action="sort" aria-haspopup="menu"></button>
+      <div class="grow g2"></div>
+      <div class="group" role="group" aria-label="Вид списка">
+        <button class="st" type="button" data-view="grid" aria-label="Сетка"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+        <button class="st" type="button" data-view="rows" aria-label="Строки"><svg aria-hidden="true"><use href="#i-rows"/></svg></button>
+      </div>
+    </div>
+    <ul id="list"></ul>
+    <button class="fab st" type="button" data-action="add" aria-label="Добавить аниме"><svg aria-hidden="true"><use href="#i-add"/></svg></button>
+  </main>
+</div>
+
+<dialog id="picker" class="picker" aria-labelledby="picker-title">
+  <div class="handle"><i></i></div>
+  <h2 id="picker-title"></h2>
+  <div id="options" role="menu" aria-labelledby="picker-title"></div>
+</dialog>
+<dialog id="editor" class="editor" aria-labelledby="editor-title"></dialog>
+<dialog id="adder" class="editor" aria-labelledby="adder-title"></dialog>
+<dialog id="importer" class="editor" aria-labelledby="importer-title"></dialog>
+<dialog id="cloud" class="editor" aria-labelledby="cloud-title"></dialog>
+<div id="snack" class="snack" role="status" popover="manual"></div>
+<input id="import-file" type="file" accept=".json,application/json" hidden>
+<script type="module" src="js/app.js?v=64dbd88433"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Only the app and its tests are public. Project documents stay on the owner's computer.
+/docs/
+/CLAUDE.md
+/.claude/
+/node_modules/
+
+# Copies of the list and secrets
+/*.json
+!/package.json
+.env*
+*.log

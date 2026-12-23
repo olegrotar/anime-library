@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "scripts": { "test": "node --test", "stamp": "node tools/stamp.mjs" } }
